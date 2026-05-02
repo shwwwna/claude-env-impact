@@ -1,0 +1,27 @@
+{
+  "name": "claude-env-impact",
+  "version": "1.0.0",
+  "description": "Claude Environmental Impact Calculator - Convert token usage to energy, water, carbon, and supply chain impacts",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python -m http.server 8000",
+    "build": "echo 'Static site - no build needed'",
+    "start": "python -m http.server 8000"
+  },
+  "keywords": [
+    "claude",
+    "environmental-impact",
+    "tokens",
+    "carbon",
+    "water",
+    "sustainability",
+    "ai",
+    "anthropic"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/claude-env-impact"
+  }
+}

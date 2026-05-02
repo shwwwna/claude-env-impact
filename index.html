@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Environmental Impact Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .tab-btn {
+            padding: 12px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-btn:hover {
+            color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.2s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .help-link {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #667eea;
+            text-decoration: none;
+            border-bottom: 1px dotted #667eea;
+            cursor: pointer;
+        }
+        
+        .help-link:hover {
+            color: #764ba2;
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .result-card {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        
+        .result-card.water {
+            border-left-color: #3498db;
+        }
+        
+        .result-card.carbon {
+            border-left-color: #e74c3c;
+        }
+        
+        .result-card.supply {
+            border-left-color: #f39c12;
+        }
+        
+        .result-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .result-value.energy { color: #667eea; }
+        .result-value.water { color: #3498db; }
+        .result-value.carbon { color: #e74c3c; }
+        .result-value.supply { color: #f39c12; }
+        
+        .result-unit {
+            font-size: 13px;
+            color: #999;
+        }
+        
+        .comparison {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .section {
+            margin-bottom: 32px;
+        }
+        
+        .section-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 16px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .tutorial-step {
+            background: #f8f9ff;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .step-content {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-left: 32px;
+        }
+        
+        .code-block {
+            background: #1a1a1a;
+            color: #0f0;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: 'Monaco', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 8px 0;
+            line-height: 1.4;
+        }
+        
+        .external-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            transition: all 0.2s;
+            margin: 8px 8px 8px 0;
+        }
+        
+        .external-link:hover {
+            background: #f8f9ff;
+            border-color: #667eea;
+        }
+        
+        .links-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .note {
+            margin-top: 24px;
+            padding: 12px;
+            background: #fff8f0;
+            border-left: 4px solid #f39c12;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .note.info {
+            background: #f0f8ff;
+            border-left-color: #3498db;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.open {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal-close:hover {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Claude Environmental Impact</h1>
+            <p>Convert your token usage into full environmental impact</p>
+        </div>
+        
+        <div class="content">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="calculator">Calculator</button>
+                <button class="tab-btn" data-tab="tutorial">Find Your Tokens</button>
+                <button class="tab-btn" data-tab="resources">Resources</button>
+            </div>
+            
+            <!-- CALCULATOR TAB -->
+            <div id="calculator" class="tab-content active">
+                <div class="input-group">
+                    <label for="tokens">Total Tokens Used</label>
+                    <input 
+                        type="number" 
+                        id="tokens" 
+                        placeholder="Enter your token count" 
+                        value="2000"
+                        min="0"
+                    >
+                    <a class="help-link" onclick="showTutorial()">💡 Don't know your token count?</a>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Energy Impact</div>
+                    <div class="results">
+                        <div class="result-card">
+                            <div class="result-label">Energy Used</div>
+                            <div class="result-value energy" id="energyWh">6.0</div>
+                            <div class="result-unit">Wh (watt-hours)</div>
+                            <div class="comparison" id="energyComp"></div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-label">Phone Charges</div>
+                            <div class="result-value energy" id="phoneCharges">0.3</div>
+                            <div class="result-unit">full iPhone charges</div>
+                            <div class="comparison" id="phoneComp"></div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-label">Microwave Time</div>
+                            <div class="result-value energy" id="microwave">3</div>
+                            <div class="result-unit">seconds at 1000W</div>
+                            <div class="comparison" id="microwaveComp"></div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-label">Household Energy</div>
+                            <div class="result-value energy" id="household">0.0003</div>
+                            <div class="result-unit">% of US daily use</div>
+                            <div class="comparison" id="householdComp"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Carbon Emissions</div>
+                    <div class="results">
+                        <div class="result-card carbon">
+                            <div class="result-label">CO₂ Emissions</div>
+                            <div class="result-value carbon" id="co2">0.54</div>
+                            <div class="result-unit">grams</div>
+                            <div class="comparison" id="co2Comp"></div>
+                        </div>
+                        
+                        <div class="result-card carbon">
+                            <div class="result-label">Car Driving Equivalent</div>
+                            <div class="result-value carbon" id="carDrive">0.005</div>
+                            <div class="result-unit">km (meters)</div>
+                            <div class="comparison" id="carComp"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Water Consumption</div>
+                    <div class="results">
+                        <div class="result-card water">
+                            <div class="result-label">Direct + Indirect Water</div>
+                            <div class="result-value water" id="water">1.25</div>
+                            <div class="result-unit">milliliters</div>
+                            <div class="comparison" id="waterComp"></div>
+                        </div>
+                        
+                        <div class="result-card water">
+                            <div class="result-label">Daily US % Usage</div>
+                            <div class="result-value water" id="waterPercent">0.00008</div>
+                            <div class="result-unit">% of 1,600 L/day</div>
+                            <div class="comparison" id="waterPercentComp"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Supply Chain & Mining</div>
+                    <div class="results">
+                        <div class="result-card supply">
+                            <div class="result-label">Rare Earth Waste</div>
+                            <div class="result-value supply" id="rareEarthWaste">0.000010</div>
+                            <div class="result-unit">milligrams</div>
+                            <div class="comparison" id="rareEarthComp"></div>
+                        </div>
+                        
+                        <div class="result-card supply">
+                            <div class="result-label">GPU Hardware Impact</div>
+                            <div class="result-value supply" id="gpuEmbodied">~0.000001</div>
+                            <div class="result-unit">g CO₂ (amortized)</div>
+                            <div class="comparison" id="gpuComp"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="note info">
+                    <strong>Baseline:</strong> Claude Sonnet, US grid mix (90 g CO₂/kWh). Actual impact varies by model, region, and cooling infrastructure. See "Resources" tab for detailed methodology.
+                </div>
+            </div>
+            
+            <!-- TUTORIAL TAB -->
+            <div id="tutorial" class="tab-content">
+                <div class="section">
+                    <div class="section-title">How to Find Your Token Count</div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">1</span>
+                            Claude Code (VS Code) — Easiest
+                        </div>
+                        <div class="step-content">
+                            Token counts display in real-time next to each prompt/response. Look for the token indicator in the chat interface.
+                            <br><br>
+                            <strong>Export your data:</strong>
+                            <div class="code-block">bunx ccusage</div>
+                            Uses <a href="https://ccusage.com/guide/" class="external-link">ccusage</a> to analyze local Claude logs at:<br>
+                            <code>~/.config/claude/projects/</code> (v1.0.30+) or <code>~/.claude/projects/</code> (legacy)
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">2</span>
+                            VS Code Extension — Real-time Tracking
+                        </div>
+                        <div class="step-content">
+                            Install <a href="https://marketplace.visualstudio.com/items?itemName=claude-carbon-tracker-dev.claude-carbon-tracker" class="external-link">Claude Carbon Tracker</a> for live monitoring in your status bar.
+                            <br><br>
+                            Shows burn rate, session cost, and daily/monthly totals.
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">3</span>
+                            Claude.ai Web/Mobile — Check Account
+                        </div>
+                        <div class="step-content">
+                            Token counts may be visible in usage dashboards or settings (varies by plan).
+                            <br><br>
+                            <strong>For API users:</strong> Use Anthropic's token counting endpoint:<br>
+                            <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" class="external-link">Token Counting Docs</a>
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">4</span>
+                            GitHub Integration — Aggregate Usage
+                        </div>
+                        <div class="step-content">
+                            If you're a power user, check:<br>
+                            • <a href="https://github.com/metztim/claude-carbon" class="external-link">Claude Carbon</a> — GitHub tool with detailed analysis<br>
+                            • <a href="https://ccusage.com/guide/" class="external-link">ccusage</a> — CLI for Claude Code logs
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="note info">
+                    <strong>Typical token counts:</strong><br>
+                    • Short chat exchange: 100–300 tokens<br>
+                    • Document analysis (5–10 pages): 2,000–10,000 tokens<br>
+                    • Claude Code session: 20,000–500,000 tokens<br>
+                    • Full month of heavy usage: 1–10 million tokens
+                </div>
+            </div>
+            
+            <!-- RESOURCES TAB -->
+            <div id="resources" class="tab-content">
+                <div class="section">
+                    <div class="section-title">Environmental Impact Tools</div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">1</span>
+                            AI Impact Calculator
+                        </div>
+                        <div class="step-content">
+                            Supports ChatGPT, Claude, and image generators. Habit-based or token-based estimation.
+                            <br>
+                            <a href="https://aiimpactcalculator.com/" class="external-link">→ Visit aiimpactcalculator.com</a>
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">2</span>
+                            Claude Carbon
+                        </div>
+                        <div class="step-content">
+                            GitHub-based tool that monitors Claude Code usage and translates to energy equivalents (phone charges, household energy %).
+                            <br>
+                            <a href="https://github.com/metztim/claude-carbon" class="external-link">→ GitHub: metztim/claude-carbon</a>
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">3</span>
+                            ccusage CLI Tool
+                        </div>
+                        <div class="step-content">
+                            Analyzes Claude Code usage from local logs. Tracks cost, burn rate, and token consumption.
+                            <br>
+                            <a href="https://ccusage.com/guide/" class="external-link">→ ccusage.com/guide</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Research & Documentation</div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">1</span>
+                            Token Counting (Official Docs)
+                        </div>
+                        <div class="step-content">
+                            Anthropic's official token counting API documentation.
+                            <br>
+                            <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" class="external-link">→ Anthropic Docs</a>
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">2</span>
+                            Energy/Water Benchmarks (2025)
+                        </div>
+                        <div class="step-content">
+                            Peer-reviewed study on LLM inference sustainability. Models tested: Claude, GPT, DeepSeek.
+                            <br>
+                            <a href="https://arxiv.org/html/2505.09598v1" class="external-link">→ arXiv:2505.09598</a>
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">3</span>
+                            Individual User Impact Analysis
+                        </div>
+                        <div class="step-content">
+                            Detailed breakdown of Claude Code usage and environmental cost for power users.
+                            <br>
+                            <a href="https://simonpcouch.com/blog/2026-01-20-cc-impact/" class="external-link">→ Simon Couch's Analysis</a>
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">4</span>
+                            Water Usage in AI
+                        </div>
+                        <div class="step-content">
+                            Deep dive into direct and indirect water consumption from AI data centers.
+                            <br>
+                            <a href="https://blog.promptlayer.com/does-claude-use-a-lot-of-water/" class="external-link">→ PromptLayer Blog</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">This Project</div>
+                    <p style="color: #666; font-size: 13px; line-height: 1.6; margin-bottom: 16px;">
+                        Open source environmental impact calculator for Claude usage. Includes energy, water, carbon, and supply chain impacts with step-by-step tutorials for finding your token counts.
+                    </p>
+                    <a href="https://github.com/yourusername/claude-env-impact" class="external-link">→ GitHub Repository</a>
+                    <br>
+                    <a href="./METHODOLOGY.md" class="external-link">→ Read Detailed Methodology</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="tutorialModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeTutorial()">×</button>
+            <h2 style="margin-bottom: 16px;">How to Find Your Token Count</h2>
+            <p style="color: #666; font-size: 13px; line-height: 1.6; margin-bottom: 16px;">
+                Click on the "Find Your Tokens" tab at the top for detailed step-by-step instructions.
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabName = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+            });
+        });
+        
+        // Calculator logic
+        const tokensInput = document.getElementById('tokens');
+        
+        const energyPerToken = 0.75; // Joules
+        const gridCO2Intensity = 90; // g CO2 per kWh (US average)
+        const carEmissionsPerKm = 150; // g CO2 per km (sedan)
+        const phoneCharge = 20; // Wh
+        const householdDaily = 30000; // Wh average US household daily use
+        const waterPerKwh = 3.0; // L/kWh (direct + indirect)
+        const dailyWaterUse = 1600; // liters/day US average
+        const rareEarthPerToken = 0.000005; // metric tons / token
+        
+        function calculate() {
+            const tokens = parseInt(tokensInput.value) || 0;
+            
+            // Energy
+            const energyJoules = tokens * energyPerToken;
+            const energyWh = energyJoules / 3600;
+            const energyKwh = energyWh / 1000;
+            
+            // CO2
+            const co2Grams = energyKwh * gridCO2Intensity;
+            
+            // Car driving
+            const carKm = co2Grams / carEmissionsPerKm;
+            
+            // Phone charges
+            const charges = energyWh / phoneCharge;
+            
+            // Microwave
+            const microwaveSeconds = (energyWh / 1000) * 3600;
+            
+            // Household %
+            const householdPercent = (energyWh / householdDaily) * 100;
+            
+            // Water
+            const waterLiters = energyKwh * waterPerKwh;
+            const waterMl = waterLiters * 1000;
+            const waterPercent = (waterLiters / dailyWaterUse) * 100;
+            
+            // Rare earth
+            const rareEarthMetricTons = tokens * rareEarthPerToken;
+            const rareEarthMg = rareEarthMetricTons * 1000000000;
+            
+            // GPU embodied (negligible)
+            const gpuEmbodied = tokens * 0.000000001; // g CO2
+            
+            // Update display
+            document.getElementById('energyWh').textContent = energyWh.toFixed(1);
+            document.getElementById('phoneCharges').textContent = charges.toFixed(1);
+            document.getElementById('microwave').textContent = microwaveSeconds.toFixed(0);
+            document.getElementById('household').textContent = householdPercent.toFixed(4);
+            
+            document.getElementById('co2').textContent = co2Grams.toFixed(2);
+            document.getElementById('carDrive').textContent = carKm.toFixed(4);
+            
+            document.getElementById('water').textContent = waterMl.toFixed(2);
+            document.getElementById('waterPercent').textContent = waterPercent.toFixed(5);
+            
+            document.getElementById('rareEarthWaste').textContent = rareEarthMg.toFixed(6);
+            document.getElementById('gpuEmbodied').textContent = gpuEmbodied.toFixed(9);
+            
+            // Comparisons
+            document.getElementById('energyComp').textContent = energyWh < 1 ? '~1 small appliance for seconds' : energyWh < 100 ? '~quick phone charge' : '~household appliance hour';
+            document.getElementById('phoneComp').textContent = charges < 0.1 ? '~1% of charge' : '~' + Math.round(charges) + ' full charges';
+            document.getElementById('microwaveComp').textContent = microwaveSeconds < 1 ? 'fraction of second' : '~' + Math.round(microwaveSeconds) + ' seconds';
+            document.getElementById('householdComp').textContent = householdPercent < 0.01 ? 'negligible' : householdPercent.toFixed(3) + '%';
+            
+            document.getElementById('co2Comp').textContent = carKm < 0.001 ? `~${Math.round(carKm * 1000000)} micrometers of driving` : carKm < 0.01 ? `~${Math.round(carKm * 1000)} meters` : `~${carKm.toFixed(2)} km`;
+            document.getElementById('carComp').textContent = carKm < 0.001 ? 'less than a breath' : carKm < 0.01 ? 'short step' : 'short drive';
+            
+            document.getElementById('waterComp').textContent = waterMl < 1 ? 'few drops' : waterMl < 10 ? 'small sip' : 'shot glass';
+            document.getElementById('waterPercentComp').textContent = waterPercent < 0.001 ? 'unmeasurable' : waterPercent.toFixed(5) + '%';
+            
+            document.getElementById('rareEarthComp').textContent = 'processing byproduct (amortized)';
+            document.getElementById('gpuComp').textContent = 'near-zero at inference scale';
+        }
+        
+        tokensInput.addEventListener('input', calculate);
+        tokensInput.addEventListener('change', calculate);
+        
+        function showTutorial() {
+            document.querySelectorAll('.tab-btn')[1].click();
+        }
+        
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('open');
+        }
+        
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>

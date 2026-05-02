@@ -391,6 +391,20 @@
                             <div class="result-unit">% of US daily use</div>
                             <div class="comparison" id="householdComp"></div>
                         </div>
+
+                        <div class="result-card">
+                            <div class="result-label">YouTube HD Streaming</div>
+                            <div class="result-value energy" id="youtubeHours">0.0</div>
+                            <div class="result-unit">hours of 1080p video</div>
+                            <div class="comparison" id="youtubeComp"></div>
+                        </div>
+
+                        <div class="result-card">
+                            <div class="result-label">Beef Embodied Energy</div>
+                            <div class="result-value energy" id="beefKg">0.0</div>
+                            <div class="result-unit">kg of beef</div>
+                            <div class="comparison" id="beefComp"></div>
+                        </div>
                     </div>
                 </div>
                 
@@ -500,10 +514,22 @@
                             <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" class="external-link">Token Counting Docs</a>
                         </div>
                     </div>
-                    
+
                     <div class="tutorial-step">
                         <div class="step-title">
                             <span class="step-number">4</span>
+                            Perplexity Pro — Check API Dashboard
+                        </div>
+                        <div class="step-content">
+                            If using Perplexity Pro with API access:<br>
+                            <a href="https://www.perplexity.com/api" class="external-link">Perplexity API Dashboard</a> shows usage metrics and tokens consumed.<br><br>
+                            Note: Perplexity uses token counting similar to other LLMs but may display costs differently.
+                        </div>
+                    </div>
+                    
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">5</span>
                             GitHub Integration — Aggregate Usage
                         </div>
                         <div class="step-content">
@@ -566,23 +592,64 @@
                 </div>
                 
                 <div class="section">
-                    <div class="section-title">Research & Documentation</div>
-                    
+                    <div class="section-title">Finding Your Token Usage by Provider</div>
+
                     <div class="tutorial-step">
                         <div class="step-title">
                             <span class="step-number">1</span>
-                            Token Counting (Official Docs)
+                            Claude (Anthropic) — Token Counting
                         </div>
                         <div class="step-content">
-                            Anthropic's official token counting API documentation.
+                            Official Anthropic token counting API documentation.
                             <br>
                             <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" class="external-link">→ Anthropic Docs</a>
                         </div>
                     </div>
-                    
+
                     <div class="tutorial-step">
                         <div class="step-title">
                             <span class="step-number">2</span>
+                            Perplexity Pro — API & Usage Dashboard
+                        </div>
+                        <div class="step-content">
+                            Check your Perplexity API account for token usage and billing.
+                            <br>
+                            <a href="https://www.perplexity.com/api" class="external-link">→ Perplexity API Dashboard</a><br>
+                            <a href="https://docs.perplexity.ai/" class="external-link">→ Perplexity Docs</a>
+                        </div>
+                    </div>
+
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">3</span>
+                            OpenAI (ChatGPT) — Usage Monitoring
+                        </div>
+                        <div class="step-content">
+                            Monitor your OpenAI API usage and token consumption.
+                            <br>
+                            <a href="https://platform.openai.com/usage" class="external-link">→ OpenAI Usage Dashboard</a>
+                        </div>
+                    </div>
+
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">4</span>
+                            Google (Gemini) — AI Studio Tokens
+                        </div>
+                        <div class="step-content">
+                            Track token usage in Google AI Studio.
+                            <br>
+                            <a href="https://aistudio.google.com/" class="external-link">→ Google AI Studio</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Research & Documentation</div>
+
+                    <div class="tutorial-step">
+                        <div class="step-title">
+                            <span class="step-number">1</span>
                             Energy/Water Benchmarks (2025)
                         </div>
                         <div class="step-content">
@@ -594,7 +661,7 @@
                     
                     <div class="tutorial-step">
                         <div class="step-title">
-                            <span class="step-number">3</span>
+                            <span class="step-number">2</span>
                             Individual User Impact Analysis
                         </div>
                         <div class="step-content">
@@ -603,10 +670,10 @@
                             <a href="https://simonpcouch.com/blog/2026-01-20-cc-impact/" class="external-link">→ Simon Couch's Analysis</a>
                         </div>
                     </div>
-                    
+
                     <div class="tutorial-step">
                         <div class="step-title">
-                            <span class="step-number">4</span>
+                            <span class="step-number">3</span>
                             Water Usage in AI
                         </div>
                         <div class="step-content">
@@ -641,6 +708,24 @@
     </div>
     
     <script>
+        // Utility functions
+        function formatNumber(num) {
+            return num.toLocaleString('en-US');
+        }
+
+        function smartRound(value) {
+            if (value === 0) return '0';
+            const absValue = Math.abs(value);
+            if (absValue >= 1000) return Math.round(value).toString();
+            if (absValue >= 100) return value.toFixed(1);
+            if (absValue >= 10) return value.toFixed(1);
+            if (absValue >= 1) return value.toFixed(2);
+            if (absValue >= 0.1) return value.toFixed(3);
+            if (absValue >= 0.001) return value.toFixed(4);
+            if (absValue >= 0.00001) return value.toFixed(6);
+            return value.toExponential(2);
+        }
+
         // Tab switching
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -651,10 +736,10 @@
                 document.getElementById(tabName).classList.add('active');
             });
         });
-        
+
         // Calculator logic
         const tokensInput = document.getElementById('tokens');
-        
+
         const energyPerToken = 0.75; // Joules
         const gridCO2Intensity = 90; // g CO2 per kWh (US average)
         const carEmissionsPerKm = 150; // g CO2 per km (sedan)
@@ -663,84 +748,102 @@
         const waterPerKwh = 3.0; // L/kWh (direct + indirect)
         const dailyWaterUse = 1600; // liters/day US average
         const rareEarthPerToken = 0.000005; // metric tons / token
-        
+        const youtubeHdPerHour = 7200; // Wh for 1 hour HD stream
+        const beefPerKg = 90000; // Wh embodied energy per kg beef (rough estimate)
+
         function calculate() {
-            const tokens = parseInt(tokensInput.value) || 0;
-            
+            // Remove commas from input before parsing
+            const tokensValue = tokensInput.value.replace(/,/g, '');
+            const tokens = parseInt(tokensValue) || 0;
+
             // Energy
             const energyJoules = tokens * energyPerToken;
             const energyWh = energyJoules / 3600;
             const energyKwh = energyWh / 1000;
-            
+
             // CO2
             const co2Grams = energyKwh * gridCO2Intensity;
-            
+
             // Car driving
             const carKm = co2Grams / carEmissionsPerKm;
-            
+
             // Phone charges
             const charges = energyWh / phoneCharge;
-            
+
             // Microwave
             const microwaveSeconds = (energyWh / 1000) * 3600;
-            
+
             // Household %
             const householdPercent = (energyWh / householdDaily) * 100;
-            
+
             // Water
             const waterLiters = energyKwh * waterPerKwh;
             const waterMl = waterLiters * 1000;
             const waterPercent = (waterLiters / dailyWaterUse) * 100;
-            
+
             // Rare earth
             const rareEarthMetricTons = tokens * rareEarthPerToken;
             const rareEarthMg = rareEarthMetricTons * 1000000000;
-            
+
             // GPU embodied (negligible)
             const gpuEmbodied = tokens * 0.000000001; // g CO2
-            
-            // Update display
-            document.getElementById('energyWh').textContent = energyWh.toFixed(1);
-            document.getElementById('phoneCharges').textContent = charges.toFixed(1);
-            document.getElementById('microwave').textContent = microwaveSeconds.toFixed(0);
-            document.getElementById('household').textContent = householdPercent.toFixed(4);
-            
-            document.getElementById('co2').textContent = co2Grams.toFixed(2);
-            document.getElementById('carDrive').textContent = carKm.toFixed(4);
-            
-            document.getElementById('water').textContent = waterMl.toFixed(2);
-            document.getElementById('waterPercent').textContent = waterPercent.toFixed(5);
-            
-            document.getElementById('rareEarthWaste').textContent = rareEarthMg.toFixed(6);
-            document.getElementById('gpuEmbodied').textContent = gpuEmbodied.toFixed(9);
-            
-            // Comparisons
+
+            // New analogies
+            const youtubeHours = energyWh / youtubeHdPerHour;
+            const beefKg = energyWh / beefPerKg;
+
+            // Update display with smart rounding
+            document.getElementById('energyWh').textContent = smartRound(energyWh);
+            document.getElementById('phoneCharges').textContent = smartRound(charges);
+            document.getElementById('microwave').textContent = smartRound(microwaveSeconds);
+            document.getElementById('household').textContent = smartRound(householdPercent);
+            document.getElementById('youtubeHours').textContent = smartRound(youtubeHours);
+            document.getElementById('beefKg').textContent = smartRound(beefKg);
+
+            document.getElementById('co2').textContent = smartRound(co2Grams);
+            document.getElementById('carDrive').textContent = smartRound(carKm);
+
+            document.getElementById('water').textContent = smartRound(waterMl);
+            document.getElementById('waterPercent').textContent = smartRound(waterPercent);
+
+            document.getElementById('rareEarthWaste').textContent = smartRound(rareEarthMg);
+            document.getElementById('gpuEmbodied').textContent = smartRound(gpuEmbodied);
+
+            // Comparisons with new analogies
             document.getElementById('energyComp').textContent = energyWh < 1 ? '~1 small appliance for seconds' : energyWh < 100 ? '~quick phone charge' : '~household appliance hour';
             document.getElementById('phoneComp').textContent = charges < 0.1 ? '~1% of charge' : '~' + Math.round(charges) + ' full charges';
             document.getElementById('microwaveComp').textContent = microwaveSeconds < 1 ? 'fraction of second' : '~' + Math.round(microwaveSeconds) + ' seconds';
-            document.getElementById('householdComp').textContent = householdPercent < 0.01 ? 'negligible' : householdPercent.toFixed(3) + '%';
-            
-            document.getElementById('co2Comp').textContent = carKm < 0.001 ? `~${Math.round(carKm * 1000000)} micrometers of driving` : carKm < 0.01 ? `~${Math.round(carKm * 1000)} meters` : `~${carKm.toFixed(2)} km`;
+            document.getElementById('householdComp').textContent = householdPercent < 0.01 ? 'negligible' : smartRound(householdPercent) + '%';
+            document.getElementById('youtubeComp').textContent = youtubeHours < 0.001 ? 'fraction of a video' : youtubeHours < 0.1 ? 'short clip' : youtubeHours < 1 ? 'documentary' : 'binge session';
+            document.getElementById('beefComp').textContent = beefKg < 0.001 ? 'less than a gram' : beefKg < 0.1 ? 'bite-sized' : 'serving or meal';
+
+            document.getElementById('co2Comp').textContent = carKm < 0.001 ? `~${Math.round(carKm * 1000)} meters of driving` : `~${smartRound(carKm)} km of driving`;
             document.getElementById('carComp').textContent = carKm < 0.001 ? 'less than a breath' : carKm < 0.01 ? 'short step' : 'short drive';
-            
+
             document.getElementById('waterComp').textContent = waterMl < 1 ? 'few drops' : waterMl < 10 ? 'small sip' : 'shot glass';
-            document.getElementById('waterPercentComp').textContent = waterPercent < 0.001 ? 'unmeasurable' : waterPercent.toFixed(5) + '%';
-            
+            document.getElementById('waterPercentComp').textContent = waterPercent < 0.001 ? 'unmeasurable' : smartRound(waterPercent) + '%';
+
             document.getElementById('rareEarthComp').textContent = 'processing byproduct (amortized)';
             document.getElementById('gpuComp').textContent = 'near-zero at inference scale';
         }
-        
-        tokensInput.addEventListener('input', calculate);
+
+        // Format input with commas and handle calculation
+        tokensInput.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/,/g, '');
+            e.target.value = value ? parseInt(value).toLocaleString('en-US') : '';
+            calculate();
+        });
+
         tokensInput.addEventListener('change', calculate);
-        
+
         function showTutorial() {
             document.querySelectorAll('.tab-btn')[1].click();
         }
-        
+
         function closeTutorial() {
             document.getElementById('tutorialModal').classList.remove('open');
         }
-        
+
         // Initial calculation
         calculate();
     </script>
